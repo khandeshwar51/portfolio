@@ -201,9 +201,12 @@
     if (isMuted || !text) return;
     stopSpeaking();
 
-    // Clean text for natural spoken audio (strip code, symbols, links, markdown)
+    // Clean text for natural spoken audio (strip code, SVG tokens, analysis headers, symbols, links, markdown)
     let clean = text
       .replace(/```[\s\S]*?```/g, 'Here is the code.')
+      .replace(/\[svg:[^\]]+\]/gi, '')
+      .replace(/KS\s*AI\s*Assistant\s*Analysis\s*:?/gi, '')
+      .replace(/Regarding\s*:\s*["“]?[^"”\n]*["”]?/gi, '')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/<[^>]+>/g, '')
