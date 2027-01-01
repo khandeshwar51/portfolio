@@ -16,6 +16,31 @@
  */
 
 /* -------------------------------------------------------------
+ * 0. Skip Link (Accessibility)
+ * ------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  top: -50px;
+  left: 8px;
+  z-index: 999;
+  padding: 10px 16px;
+  background: var(--ks-teal-primary);
+  color: var(--ks-bg-main);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 229, 229, 0.4);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 8px;
+  outline: 2px solid var(--ks-cyan-electric);
+  outline-offset: 3px;
+}
+
+/* -------------------------------------------------------------
  * 1. Design Tokens & Global Root Resets
  * ------------------------------------------------------------- */
 :root {

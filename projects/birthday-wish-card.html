@@ -17,21 +17,21 @@
     <meta name="description" content="An interactive 3D browser celebration card built by Khandeshwar Suryavanshi featuring hypnotic CSS gradients, 3D perspective card flips, interactive cake cutting, and animations." />
     <meta name="author" content="Khandeshwar Suryavanshi" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://khandeshwarportfolio.netlify.app/projects/birthday-wish-card.html" />
+    <link rel="canonical" href="https://khandeshwar51.netlify.app/projects/birthday-wish-card.html" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://khandeshwarportfolio.netlify.app/projects/birthday-wish-card.html" />
+    <meta property="og:url" content="https://khandeshwar51.netlify.app/projects/birthday-wish-card.html" />
     <meta property="og:title" content="Interactive 3D Celebration Card | Khandeshwar Suryavanshi" />
     <meta property="og:description" content="An interactive 3D browser celebration card with hypnotic CSS gradients and particle effects." />
-    <meta property="og:image" content="https://khandeshwarportfolio.netlify.app/assets/og-preview.svg" />
+    <meta property="og:image" content="https://khandeshwar51.netlify.app/assets/og-preview.svg" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Interactive 3D Celebration Card | Khandeshwar Suryavanshi" />
     <meta name="twitter:description" content="Interactive 3D celebration card built by Khandeshwar Suryavanshi." />
-    <meta name="twitter:image" content="https://khandeshwarportfolio.netlify.app/assets/og-preview.svg" />
+    <meta name="twitter:image" content="https://khandeshwar51.netlify.app/assets/og-preview.svg" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -39,21 +39,30 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Interactive 3D Celebration Card",
-      "url": "https://khandeshwarportfolio.netlify.app/projects/birthday-wish-card.html",
+      "url": "https://khandeshwar51.netlify.app/projects/birthday-wish-card.html",
       "applicationCategory": "EntertainmentApplication",
       "browserRequirements": "Requires JavaScript and modern CSS 3D transforms",
       "author": {
         "@type": "Person",
         "name": "Khandeshwar Suryavanshi",
-        "url": "https://khandeshwarportfolio.netlify.app/"
+        "url": "https://khandeshwar51.netlify.app/"
       }
     }
     </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;700&display=swap');
         
-        .hypno-bg {
+        .hypno-parallax {
             position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .hypno-bg {
+            position: absolute;
+            top: -50vh;
+            left: -50vw;
             width: 200vw;
             height: 200vh;
             background: repeating-linear-gradient(
@@ -67,7 +76,31 @@
             background-size: 100px 100px;
             animation: hypno-spin 20s linear infinite;
             opacity: 0.3;
-            z-index: -1;
+        }
+
+        .back-portfolio-link {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 182, 193, 0.45);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-portfolio-link:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 105, 180, 0.32);
         }
 
         @keyframes hypno-spin {
@@ -165,6 +198,16 @@
             z-index: 2;
         }
         
+        .reveal-btn:focus {
+            outline: 2px solid #FF69B4;
+            outline-offset: 4px;
+        }
+
+        .back-portfolio-link:focus {
+            outline: 2px solid #FFB6C1;
+            outline-offset: 3px;
+        }
+
         .cake-container {
             position: relative;
             margin: 2rem 0;
@@ -427,7 +470,11 @@
     </style>
 </head>
 <body>
-    <div class="hypno-bg"></div>
+    <a href="/projects" class="back-portfolio-link" aria-label="Back to Projects">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Projects
+    </a>
+    <div class="hypno-parallax"><div class="hypno-bg"></div></div>
     
     <div class="hero">
         <h1>HAPPY BIRTHDAY</h1>
@@ -517,11 +564,12 @@
             }
 
             createHypnoEffect() {
+                const parallax = document.querySelector('.hypno-parallax');
+                if (!parallax) return;
                 document.addEventListener('mousemove', (e) => {
-                    const hypno = document.querySelector('.hypno-bg');
-                    const x = (window.innerWidth/2 - e.pageX)/50;
-                    const y = (window.innerHeight/2 - e.pageY)/50;
-                    hypno.style.transform = `rotate(${x}deg) translate(${y}px, ${x}px)`;
+                    const x = (window.innerWidth / 2 - e.pageX) / 50;
+                    const y = (window.innerHeight / 2 - e.pageY) / 50;
+                    parallax.style.transform = `translate3d(${y}px, ${x}px, 0)`;
                 });
             }
 

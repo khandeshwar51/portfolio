@@ -66,17 +66,72 @@ function runAudit() {
     // GA4 check
     const hasGA4 = html.includes('G-GVJYSBV60H');
 
-    const pagePassed = titleOk && descOk && hasCanonical && hasGA4;
+    // Canonical domain consistency check (prevent old domain leaks)
+    const hasStaleDomain = html.includes('khandeshwarportfolio.netlify.app');
+
+    const pagePassed = titleOk && descOk && hasCanonical && hasGA4 && !hasStaleDomain;
     if (!pagePassed) allPassed = false;
 
     const statusEmoji = pagePassed ? '✅' : '⚠️';
     console.log(`${statusEmoji} [${page.file}]`);
     console.log(`   • Title (${titleLength} chars): "${title.substring(0, 48)}..."`);
     console.log(`   • Description (${descLength} chars): ${descOk ? 'OK' : 'Warning'}`);
-    console.log(`   • Canonical: ${hasCanonical ? 'OK' : 'MISSING'}`);
+    console.log(`   • Canonical: ${hasCanonical && !hasStaleDomain ? 'OK' : hasStaleDomain ? 'STALE DOMAIN' : 'MISSING'}`);
     console.log(`   • Schema JSON-LD: ${hasSchema ? 'Detected' : 'Standard Page'}`);
     console.log(`   • GA4 Tracking (G-GVJYSBV60H): ${hasGA4 ? 'Active' : 'Missing'}\n`);
   });
+
+  // Ensure React SPA bundle also uses canonical khandeshwar51.netlify.app & defines 404 wildcard
+  const bundlePath = path.join(ROOT_DIR, 'assets/index-bzacdhfn.js');
+  if (fs.existsSync(bundlePath)) {
+    const bundleText = fs.readFileSync(bundlePath, 'utf8');
+    if (bundleText.includes('khandeshwarportfolio.netlify.app')) {
+      console.error('❌ [assets/index-bzacdhfn.js] Stale canonical domain detected!');
+      allPassed = false;
+    } else {
+      console.log('🔗 React SPA Canonical (index-bzacdhfn.js): ✅ Unified to khandeshwar51.netlify.app');
+    }
+
+    const has404Route = bundleText.includes('path:"*"');
+    if (!has404Route) {
+      console.error('❌ [assets/index-bzacdhfn.js] Missing wildcard 404 fallback route!');
+      allPassed = false;
+    } else {
+      console.log('🛡️  React SPA 404 Route: ✅ Wildcard <Route path="*"> present');
+    }
+
+    if (bundleText.includes('linkedin.com/in/khandeshwar51')) {
+      console.error('❌ [assets/index-bzacdhfn.js] Conflicting LinkedIn slug khandeshwar51 detected!');
+      allPassed = false;
+    }
+  }
+
+  // Security & Identity Hygiene checks across client JS and static files
+  const agentPath = path.join(ROOT_DIR, 'assets/ks-agent.js');
+  const proxyPath = path.join(ROOT_DIR, '.netlify/functions/chat.js');
+  const llmsPath = path.join(ROOT_DIR, 'llms.txt');
+  let securityClean = true;
+  if (fs.existsSync(agentPath)) {
+    const agentText = fs.readFileSync(agentPath, 'utf8');
+    if (agentText.includes('gsk_')) {
+      console.error('❌ [assets/ks-agent.js] Hardcoded Groq API secret prefix detected!');
+      allPassed = false;
+      securityClean = false;
+    }
+  }
+  if (!fs.existsSync(proxyPath)) {
+    console.error('❌ [.netlify/functions/chat.js] Missing server-side AI proxy function!');
+    allPassed = false;
+    securityClean = false;
+  }
+  if (fs.existsSync(llmsPath) && fs.readFileSync(llmsPath, 'utf8').includes('linkedin.com/in/khandeshwar51')) {
+    console.error('❌ [llms.txt] Conflicting LinkedIn slug detected!');
+    allPassed = false;
+    securityClean = false;
+  }
+  if (securityClean) {
+    console.log('🔐 Client Secret Hygiene & AI Proxy: ✅ Zero client gsk_ secrets; proxy present');
+  }
 
   // Check sitemap.xml
   const sitemapPath = path.join(ROOT_DIR, 'sitemap.xml');

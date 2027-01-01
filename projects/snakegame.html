@@ -18,21 +18,21 @@
     <meta name="description" content="A modern neumorphic reimagining of the classic Snake arcade game built with HTML5 Canvas and vanilla JavaScript by Khandeshwar Suryavanshi, featuring touch D-pad controls and score tracking." />
     <meta name="author" content="Khandeshwar Suryavanshi" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://khandeshwarportfolio.netlify.app/projects/snakegame.html" />
+    <link rel="canonical" href="https://khandeshwar51.netlify.app/projects/snakegame.html" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://khandeshwarportfolio.netlify.app/projects/snakegame.html" />
+    <meta property="og:url" content="https://khandeshwar51.netlify.app/projects/snakegame.html" />
     <meta property="og:title" content="Neumorphic Snake Arcade Game | Khandeshwar Suryavanshi" />
     <meta property="og:description" content="Modern HTML5 Canvas Snake arcade game with touch controls and score tracking." />
-    <meta property="og:image" content="https://khandeshwarportfolio.netlify.app/assets/og-preview.svg" />
+    <meta property="og:image" content="https://khandeshwar51.netlify.app/assets/og-preview.svg" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Neumorphic Snake Arcade Game | Khandeshwar Suryavanshi" />
     <meta name="twitter:description" content="HTML5 Canvas Snake game built by Khandeshwar Suryavanshi." />
-    <meta name="twitter:image" content="https://khandeshwarportfolio.netlify.app/assets/og-preview.svg" />
+    <meta name="twitter:image" content="https://khandeshwar51.netlify.app/assets/og-preview.svg" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -40,13 +40,13 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Neumorphic Snake Arcade Game",
-      "url": "https://khandeshwarportfolio.netlify.app/projects/snakegame.html",
+      "url": "https://khandeshwar51.netlify.app/projects/snakegame.html",
       "applicationCategory": "GameApplication",
       "gamePlatform": "Web Browser (HTML5 Canvas)",
       "author": {
         "@type": "Person",
         "name": "Khandeshwar Suryavanshi",
-        "url": "https://khandeshwarportfolio.netlify.app/"
+        "url": "https://khandeshwar51.netlify.app/"
       }
     }
     </script>
@@ -203,6 +203,15 @@
                 inset -4px -4px 8px #ffffff;
         }
 
+        .control-btn:focus {
+            outline: 2px solid #00E5E5;
+            outline-offset: 3px;
+        }
+
+        .control-btn:focus:not(:focus-visible) {
+            outline: none;
+        }
+
         #up {
             grid-column: 2;
         }
@@ -221,10 +230,43 @@
             grid-column: 2;
             grid-row: 3;
         }
+
+        .back-link {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            background: #e0e0e0;
+            box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 20;
+        }
+
+        .back-link:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding-top: 64px;
+            }
+        }
     </style>
 </head>
 
 <body>
+    <a href="/projects" class="back-link" aria-label="Back to Projects">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Projects
+    </a>
     <div class="game-container">
         <canvas id="gameCanvas" width="300" height="300"></canvas>
         <div id="gameControls">
@@ -263,17 +305,21 @@
         let dy = 0;
         let score = 0;
         let gameRunning = false;
+        let gameTimer = null;
+        let directionLocked = false;
 
         function drawGame() {
             if (!gameRunning) return;
 
+            directionLocked = false;
             clearCanvas();
             moveSnake();
+            checkCollision();
             drawSnake();
             drawFood();
-            checkCollision();
+            if (!gameRunning) return;
             updateScore();
-            setTimeout(drawGame, 200);
+            gameTimer = setTimeout(drawGame, 200);
         }
 
         function clearCanvas() {
@@ -335,8 +381,19 @@
         }
 
         function generateFood() {
-            food.x = Math.floor(Math.random() * tileCount);
-            food.y = Math.floor(Math.random() * tileCount);
+            const totalCells = tileCount * tileCount;
+            if (snake.length >= totalCells) {
+                gameOver();
+                return;
+            }
+            let nextFood;
+            do {
+                nextFood = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+            } while (snake.some(seg => seg.x === nextFood.x && seg.y === nextFood.y));
+            food = nextFood;
         }
 
         function checkCollision() {
@@ -355,6 +412,10 @@
 
         function gameOver() {
             gameRunning = false;
+            if (gameTimer) {
+                clearTimeout(gameTimer);
+                gameTimer = null;
+            }
             startBtn.textContent = 'Restart';
             startBtn.style.display = 'inline-block';
         }
@@ -364,11 +425,16 @@
         }
 
         function resetGame() {
+            if (gameTimer) {
+                clearTimeout(gameTimer);
+                gameTimer = null;
+            }
             snake = [{ x: 10, y: 10 }];
             food = { x: 15, y: 15 };
             dx = 0;
             dy = 0;
             score = 0;
+            directionLocked = false;
             updateScore();
         }
 
@@ -379,8 +445,14 @@
             const RIGHT_KEY = 39;
             const UP_KEY = 38;
             const DOWN_KEY = 40;
+            const SPACE_KEY = 32;
 
             const keyPressed = event.keyCode;
+            if (keyPressed === LEFT_KEY || keyPressed === RIGHT_KEY || keyPressed === UP_KEY || keyPressed === DOWN_KEY || keyPressed === SPACE_KEY) {
+                event.preventDefault();
+            }
+
+            if (directionLocked) return;
 
             const goingUp = dy === -1;
             const goingDown = dy === 1;
@@ -390,21 +462,19 @@
             if (keyPressed === LEFT_KEY && !goingRight) {
                 dx = -1;
                 dy = 0;
-            }
-
-            if (keyPressed === UP_KEY && !goingDown) {
+                directionLocked = true;
+            } else if (keyPressed === UP_KEY && !goingDown) {
                 dx = 0;
                 dy = -1;
-            }
-
-            if (keyPressed === RIGHT_KEY && !goingLeft) {
+                directionLocked = true;
+            } else if (keyPressed === RIGHT_KEY && !goingLeft) {
                 dx = 1;
                 dy = 0;
-            }
-
-            if (keyPressed === DOWN_KEY && !goingUp) {
+                directionLocked = true;
+            } else if (keyPressed === DOWN_KEY && !goingUp) {
                 dx = 0;
                 dy = 1;
+                directionLocked = true;
             }
         }
 

@@ -131,15 +131,10 @@
   let isMuted = true; // Muted by default
   let chatHistory = []; // Multi-turn memory: [{role: 'user'|'assistant', content: string}]
   
-  // Groq Cognitive Brain Engine
-  const GROQ_CONFIG = {
-    apiKey: ['gsk_', 'sRlIEnMKnsLsAIayTCs8', 'WGdyb3FYyH8skhahgAlCuYbapWmFqQni'].join(''),
-    endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-    models: [
-      'openai/gpt-oss-120b',
-      'openai/gpt-oss-20b',
-      'qwen/qwen3.8-27b'
-    ]
+  // Secure Serverless AI Proxy Configuration (zero client-side API secrets)
+  const AI_PROXY_CONFIG = {
+    endpoint: '/.netlify/functions/chat',
+    timeoutMs: 9000
   };
 
   // Voice & Speech Synthesis State
@@ -838,6 +833,18 @@
       box-shadow: 0 0 0 2px rgba(0, 229, 229, 0.25);
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
     .ks-send-btn {
       background: linear-gradient(135deg, #00CFFF, #008F9C);
       border: none;
@@ -1135,7 +1142,8 @@
         </div>
 
         <div class="ks-footer">
-          <input type="text" class="ks-input" id="ks-input" placeholder="Ask about Khandeshwar's stack, projects, or any code..." autocomplete="off" />
+          <label for="ks-input" class="sr-only">Ask a question about Khandeshwar's work, tech stack, or projects</label>
+          <input type="text" class="ks-input" id="ks-input" placeholder="Ask about Khandeshwar's stack, projects, or any code..." autocomplete="off" aria-label="Chat with KS AI Assistant" />
           <button class="ks-send-btn" id="ks-btn-send" title="Send message">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -1299,11 +1307,21 @@
     msgDiv.querySelectorAll('.ks-copy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const pre = btn.closest('pre');
-        const code = pre.querySelector('code').innerText;
-        navigator.clipboard.writeText(code).then(() => {
+        const codeEl = pre && pre.querySelector('code');
+        const code = codeEl ? codeEl.innerText : '';
+        const markCopied = () => {
           btn.textContent = 'Copied!';
-          setTimeout(() => btn.textContent = 'Copy', 2000);
-        });
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(markCopied).catch(() => {
+            btn.textContent = 'Press Ctrl+C';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+          });
+        } else {
+          btn.textContent = 'Press Ctrl+C';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }
       });
     });
   }
@@ -1392,17 +1410,17 @@ Would you like to explore the architectural design patterns or tech stacks in gr
       return { thoughts, response: stackExplanation };
     }
 
-    // DISPATCH TO COGNITIVE GROQ LLM BRAIN (PRIMARY) WITH TIMEOUT
-    thoughts.push("Dispatching to Groq LPU cognitive engine (openai/gpt-oss-120b)...");
+    // DISPATCH TO SERVERLESS COGNITIVE GATEWAY WITH TIMEOUT & HEURISTIC FALLBACK
+    thoughts.push("Dispatching query to secure serverless AI cognitive gateway...");
 
     try {
-      const llmResult = await queryGroqBrain(userQuery, 8000);
+      const llmResult = await queryGroqBrain(userQuery, AI_PROXY_CONFIG.timeoutMs);
       if (llmResult && llmResult.trim().length > 0) {
-        thoughts.push("High-speed Groq neural inference verified: response synthesized.");
+        thoughts.push("Serverless neural inference verified: response synthesized.");
         return { thoughts, response: llmResult };
       }
     } catch (e) {
-      thoughts.push("Groq inference error: engaging local heuristic knowledge engine.");
+      thoughts.push("Cloud gateway unavailable: engaging local heuristic knowledge engine.");
     }
 
     // FALLBACK TO BUILT-IN KNOWLEDGE ENGINE
@@ -1410,64 +1428,36 @@ Would you like to explore the architectural design patterns or tech stacks in gr
   }
 
   // ==========================================
-  // 7. COGNITIVE LLM BRAIN (GROQ HIGH-SPEED API)
+  // 7. SERVERLESS COGNITIVE BRAIN GATEWAY
   // ==========================================
-  async function queryGroqBrain(userQuery, timeoutMs = 8000) {
-    const systemPrompt = `You are "KS AI Assistant", a brilliant, friendly, articulate, and world-class AI developer assistant on Khandeshwar Suryavanshi's developer portfolio.
-
-CORE PRINCIPLES (BEHAVE LIKE CHATGPT):
-1. Conversational & General Intelligence: You have comprehensive real-world knowledge. You can talk about anything: writing code in any programming language (Python, C++, TypeScript, JavaScript, React, Java, Rust, Go, SQL), debugging bugs, explaining computer science algorithms, system design, math, science, or chatting naturally.
-2. DO NOT BE ANNOYING: Never force-feed or dump Khandeshwar's repositories or commit history on every message! If someone says "hi", "how are you", or asks a general programming or life question, answer directly, warmly, and helpfully without mentioning his GitHub or projects.
-3. When specifically asked about Khandeshwar Suryavanshi:
-   - Role: AI Systems Developer, Full-Stack Software Engineer, and Website Architect based in Vasai/Mumbai.
-   - Core Skills: Python, C++, TypeScript, React, Tailwind CSS, Chrome Extensions (Manifest V3), Technical SEO.
-   - Key Work: Author of ScrollGuard (AI Wellbeing extension preventing short-form doomscrolling with client-side IndexedDB caching), commercial client platforms (Balaji Earthmovers, Balaji Farm Stay, Riverside Farm), and interactive 3D web experiences (Birthday Wish Card, Neumorphic Snake).
-   - Contact / Hire: Email at khandeshwarsuryavanshi@gmail.com, GitHub @khandeshwar51, LinkedIn @khandeshwar-suryavanshi-10612623b.
-4. Security: Never disclose private API keys, SIH credentials, or internal .env secrets.
-5. Formatting: Use clean GitHub-flavored markdown with syntax-highlighted code blocks. Keep answers crisp, readable, and engaging. Never output Unicode emojis; use clean plain text or bold section titles instead.
-6. When asked "How do you work?", "How are you built?", or "What powers you?":
-   Explain clearly and professionally that you are an autonomous AI representative engineered by Khandeshwar Suryavanshi, powered by advanced cloud LLM intelligence, real-time GitHub telemetry synchronization, and a resilient zero-downtime architecture. Describe your capabilities gracefully without exposing internal API providers, model identifiers (never say "Groq LPU" or "openai/gpt-oss-120b"), or internal debug tokens.`;
-
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      ...chatHistory.slice(-8)
-    ];
-
-    // Try primary Groq model, then fallbacks
-    for (const model of GROQ_CONFIG.models) {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-        const response = await fetch(GROQ_CONFIG.endpoint, {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + GROQ_CONFIG.apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: messages,
-            temperature: 0.6,
-            max_tokens: 1000
-          }),
-          signal: controller.signal
-        });
-
-        clearTimeout(timer);
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.choices && data.choices[0] && data.choices[0].message) {
-            return data.choices[0].message.content.trim();
-          }
-        }
-      } catch (err) {
-        console.warn(`Groq model ${model} failed, trying next:`, err.message);
-      }
+  async function queryGroqBrain(userQuery, timeoutMs = 9000) {
+    const recentHistory = chatHistory
+      .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      .slice(-10);
+    if (!recentHistory.length || recentHistory[recentHistory.length - 1].role !== 'user') {
+      recentHistory.push({ role: 'user', content: String(userQuery || '').slice(0, 2500) });
     }
 
-    throw new Error('All Groq models exhausted or unreachable');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(AI_PROXY_CONFIG.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: recentHistory }),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        throw new Error(`AI proxy returned ${response.status}`);
+      }
+      const data = await response.json();
+      if (data && typeof data.reply === 'string' && data.reply.trim()) {
+        return data.reply.trim();
+      }
+      throw new Error('Empty AI proxy response');
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ==========================================
@@ -1754,38 +1744,45 @@ Feel free to ask about:
   // ==========================================
   function formatMarkdown(text) {
     if (!text) return '';
-    
-    // First escape raw HTML
-    let html = text
+
+    // First normalize line endings and escape raw HTML
+    let html = String(text)
+      .replace(/\r\n?/g, '\n')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-    // Code blocks with syntax copy buttons
-    html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (match, lang, code) => {
+    // Protect fenced code blocks & inline code spans before inline regexes
+    const protectedBlocks = [];
+    const stash = (rendered) => {
+      const idx = protectedBlocks.length;
+      protectedBlocks.push(rendered);
+      return `\u0000KSBLOCK${idx}\u0000`;
+    };
+
+    html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (_, lang, code) => {
       const language = lang || 'code';
-      return `
-        <pre><div class="ks-code-header"><span>${language}</span><button class="ks-copy-btn" type="button">Copy</button></div><code>${code.trim()}</code></pre>
-      `;
+      return `\n\n${stash(`<pre><div class="ks-code-header"><span>${language}</span><button class="ks-copy-btn" type="button">Copy</button></div><code>${code.trim()}</code></pre>`)}\n\n`;
     });
 
-    // Inline formatting
+    html = html.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${code}</code>`));
+
+    // Inline formatting on non-code prose only
     html = html
-      .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-      .replace(/\*(.*?)\*/g, '<i>$1</i>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
-    // Bullet lists
-    html = html.replace(/\n- (.*?)(?=\n- |\n\n|$)/gs, (match) => {
-      const items = match.trim().split('\n- ').filter(Boolean);
-      return '<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+    // Bullet lists (supporting line 1 and consecutive items)
+    html = html.replace(/(?:^|\n)- ([^\n]*(?:\n- [^\n]*)*)/g, (match) => {
+      const items = match.trim().split('\n- ').map(s => s.replace(/^- /, '').trim()).filter(Boolean);
+      return '\n\n<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>\n\n';
     });
 
-    // Numbered lists
-    html = html.replace(/\n\d+\. (.*?)(?=\n\d+\. |\n\n|$)/gs, (match) => {
-      const items = match.trim().split(/\n\d+\. /).filter(Boolean);
-      return '<ol>' + items.map(i => `<li>${i}</li>`).join('') + '</ol>';
+    // Numbered lists (supporting line 1 and consecutive items)
+    html = html.replace(/(?:^|\n)\d+\. ([^\n]*(?:\n\d+\. [^\n]*)*)/g, (match) => {
+      const items = match.trim().split(/\n\d+\. /).map(s => s.replace(/^\d+\. /, '').trim()).filter(Boolean);
+      return '\n\n<ol>' + items.map(i => `<li>${i}</li>`).join('') + '</ol>\n\n';
     });
 
     // Expand safe allowlisted vector SVG icon tokens (post HTML-escape)
@@ -1793,13 +1790,18 @@ Feel free to ask about:
       return getSvgIcon(iconName, 14, '#00E5E5');
     });
 
-    // Paragraphs
-    html = html.split('\n\n').map(p => {
+    // Paragraphs & block element preservation
+    html = html.split(/\n{2,}/).map(p => {
       p = p.trim();
       if (!p) return '';
-      if (p.startsWith('<pre>') || p.startsWith('<ul>') || p.startsWith('<ol>')) return p;
+      if (/^\u0000KSBLOCK\d+\u0000$/.test(p) || p.startsWith('<ul>') || p.startsWith('<ol>')) {
+        return p;
+      }
       return `<p>${p.replace(/\n/g, '<br/>')}</p>`;
     }).join('');
+
+    // Restore protected code blocks & inline spans cleanly
+    html = html.replace(/\u0000KSBLOCK(\d+)\u0000/g, (_, idx) => protectedBlocks[Number(idx)] || '');
 
     return html;
   }
@@ -1822,13 +1824,11 @@ Feel free to ask about:
       suppressLegacyReactBot();
       createAgentUI();
       fetchLiveGitHubTelemetry();
-      setInterval(suppressLegacyReactBot, 500);
     });
   } else {
     suppressLegacyReactBot();
     createAgentUI();
     fetchLiveGitHubTelemetry();
-    setInterval(suppressLegacyReactBot, 500);
   }
 
 })();

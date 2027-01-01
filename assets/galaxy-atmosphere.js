@@ -337,8 +337,6 @@
 
   // Route-Level Navigation Interceptor & Auto-Sync
   var isSyncing = false;
-  // Route-Level Navigation Interceptor & Auto-Sync
-  var isSyncing = false;
 
   // Sync Hero content to match reference layout perfectly:
   // Subtitle: "AI System Developer, Full-Stack Architect & Software Engineer"

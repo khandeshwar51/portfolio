@@ -7,9 +7,9 @@
 - Role: Full-Stack Developer & AI Systems Engineer
 - Education: B.Sc. Computer Science at Vartak College (University of Mumbai, 2024–Present)
 - Location: Vasai, Maharashtra, India
-- Website: https://khandeshwarportfolio.netlify.app/
+- Website: https://khandeshwar51.netlify.app/
 - GitHub: https://github.com/khandeshwar51
-- LinkedIn: https://www.linkedin.com/in/khandeshwar51
+- LinkedIn: https://www.linkedin.com/in/khandeshwar-suryavanshi-10612623b
 - Email: khandeshwarsuryavanshi@gmail.com
 
 ## Core Technical Competencies
@@ -39,5 +39,5 @@
    - Live URL: https://pratik1258m.github.io/Riverside/
 
 5. Interactive Web Showcase
-   - Birthday Celebration Card: 3D perspective CSS transforms, particle bursts, and interactive animations. (https://khandeshwarportfolio.netlify.app/projects/birthday-wish-card.html)
-   - Neumorphic Snake Game: HTML5 Canvas retro arcade game with touch D-pad and local score persistence. (https://khandeshwarportfolio.netlify.app/projects/snakegame.html)
+   - Birthday Celebration Card: 3D perspective CSS transforms, particle bursts, and interactive animations. (https://khandeshwar51.netlify.app/projects/birthday-wish-card.html)
+   - Neumorphic Snake Game: HTML5 Canvas retro arcade game with touch D-pad and local score persistence. (https://khandeshwar51.netlify.app/projects/snakegame.html)

@@ -263,22 +263,27 @@ iC=()=>{
     return window.addEventListener("scroll",a),()=>window.removeEventListener("scroll",a)
   },[]);
   S.useEffect(()=>{
-    const meta={
-      "/":{title:"Khandeshwar Suryavanshi | Professional AI System & Full-Stack Developer",desc:"Portfolio of Khandeshwar Suryavanshi — Professional AI System Developer, Full-Stack Software Developer, and Website Architect. Creator of ScrollGuard and commercial web platforms."},
+    const normPath=i.pathname.length>1?i.pathname.replace(/\/+$/,""):i.pathname,
+    meta={
+      "/":{title:"AI System & Full-Stack Web Developer Mumbai | Khandeshwar",desc:"Khandeshwar Suryavanshi builds intelligent AI automation systems, sub-second React platforms, and custom software for Mumbai businesses. Free technical consultation."},
       "/about":{title:"About | Khandeshwar Suryavanshi",desc:"Learn about Khandeshwar Suryavanshi — background, engineering values, open-source work, and technical journey."},
       "/education":{title:"Education | Khandeshwar Suryavanshi",desc:"Academic background of Khandeshwar Suryavanshi — B.Sc. Computer Science at Vartak College (University of Mumbai)."},
       "/skills":{title:"Tech Stack & Skills | Khandeshwar Suryavanshi",desc:"Technical skills across Python, C++, TypeScript, React, Tailwind CSS, Chrome Extensions (MV3), and Technical SEO."},
       "/projects":{title:"Projects & Client Work | Khandeshwar Suryavanshi",desc:"Explore ScrollGuard AI Platform, commercial client deliveries (Balaji Earthmovers, Balaji Farm Stay, Riverside Farm), and interactive web builds."},
       "/contact":{title:"Contact | Khandeshwar Suryavanshi",desc:"Get in touch with Khandeshwar Suryavanshi for freelance client websites, full-stack collaborations, and software roles."}
     },
-    info=meta[i.pathname]||meta["/"];
+    isKnown=Boolean(meta[normPath]),
+    info=meta[normPath]||{title:"404 Not Found | Khandeshwar Suryavanshi",desc:"The requested page could not be found on Khandeshwar Suryavanshi's developer portfolio."};
     document.title=info.title;
     const descEl=document.querySelector('meta[name="description"]');
     descEl&&descEl.setAttribute("content",info.desc);
-    const pageUrl="https://khandeshwarportfolio.netlify.app"+(i.pathname==="/"?"":i.pathname);
+    let robEl=document.querySelector('meta[name="robots"]');
+    if(!robEl){robEl=document.createElement('meta');robEl.name='robots';document.head.appendChild(robEl);}
+    robEl.setAttribute("content",isKnown?"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1":"noindex, nofollow");
+    const pageUrl="https://khandeshwar51.netlify.app"+(normPath==="/"?"":normPath);
     let canEl=document.querySelector('link[rel="canonical"]');
     if(!canEl){canEl=document.createElement('link');canEl.rel='canonical';document.head.appendChild(canEl);}
-    canEl.setAttribute('href',pageUrl);
+    canEl.setAttribute('href',isKnown?pageUrl:"https://khandeshwar51.netlify.app/");
     const ogTitle=document.querySelector('meta[property="og:title"]');ogTitle&&ogTitle.setAttribute('content',info.title);
     const ogDesc=document.querySelector('meta[property="og:description"]');ogDesc&&ogDesc.setAttribute('content',info.desc);
     const ogUrl=document.querySelector('meta[property="og:url"]');ogUrl&&ogUrl.setAttribute('content',pageUrl);
@@ -286,7 +291,7 @@ iC=()=>{
     const twDesc=document.querySelector('meta[name="twitter:description"]');twDesc&&twDesc.setAttribute('content',info.desc);
     window.scrollTo(0,0);
   },[i.pathname]);
-  const o=a=>i.pathname===a;
+  const normCurr=i.pathname.length>1?i.pathname.replace(/\/+$/,""):i.pathname,o=a=>normCurr===a;
   return d.jsxs("nav",{
     className:`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${n?"bg-slate-900/95 backdrop-blur-md shadow-lg":"bg-transparent"}`,
     children:[
@@ -321,7 +326,7 @@ sC=()=>{
     education:"Khandeshwar is pursuing B.Sc. Computer Science at Vartak College (University of Mumbai). He completed his 12th HSC from Thomas Baptista Junior College (2024) and 10th SSC from Om Sai English High School (2022).",
     skills:"Khandeshwar specializes in Python, C++, TypeScript, JavaScript, React.js, Node.js, Tailwind CSS, Chrome Extensions (Manifest V3), IndexedDB, and Technical SEO. He also speaks English, Hindi, and Marathi fluently.",
     projects:"Khandeshwar built ScrollGuard (an AI Wellbeing Chrome extension & analytics dashboard), delivered commercial client platforms for Balaji Earthmovers, Balaji Farm Stay, and Riverside Farm, and crafted interactive web experiences like the Birthday Wish Card and Neumorphic Snake Arcade.",
-    contact:"You can reach Khandeshwar at khandeshwarsuryavanshi@gmail.com, call +91 7796441723, or connect on GitHub (github.com/khandeshwar51) and LinkedIn (linkedin.com/in/khandeshwar51).",
+    contact:"You can reach Khandeshwar at khandeshwarsuryavanshi@gmail.com, call +91 7796441723, or connect on GitHub (github.com/khandeshwar51) and LinkedIn (linkedin.com/in/khandeshwar-suryavanshi-10612623b).",
     about:"Khandeshwar Suryavanshi is a professional AI System Developer, Full-Stack Software Engineer, and Website Developer based in Vasai, Maharashtra. He builds intelligent AI systems, high-converting commercial web platforms, and scalable production software.",
     python:"Python is one of Khandeshwar's core languages — used for automation, data analysis, backend APIs, and rapid AI prototyping.",
     javascript:"JavaScript & TypeScript power Khandeshwar's full-stack and browser engineering work — from React SPAs to Manifest V3 Chrome extension DOM engines.",
@@ -461,18 +466,18 @@ oC=()=>{
             ]
           }),
           d.jsx(M.p,{
-            className:"text-xl sm:text-2xl text-gray-300 mb-6",
+            className:"ks-hero-subtitle text-xl sm:text-2xl text-gray-300 mb-6",
             initial:{opacity:0,y:30},
             animate:{opacity:1,y:0},
             transition:{duration:1,delay:.4},
-            children:"AI System Developer, Full-Stack Software Developer & Website Architect"
+            children:"Full-Stack Developer, AI Systems & Software Engineering"
           }),
           d.jsx(M.p,{
-            className:"text-lg text-gray-400 mb-8 max-w-2xl mx-auto",
+            className:"ks-hero-bio text-lg text-gray-400 mb-8 max-w-2xl mx-auto",
             initial:{opacity:0,y:30},
             animate:{opacity:1,y:0},
             transition:{duration:1,delay:.7},
-            children:"Professional AI System Developer, Full-Stack Software Engineer, and Website Developer building intelligent autonomous systems, high-performance commercial web platforms, and scalable production software."
+            children:"AI System Developer & Full-Stack Web Architect based in Mumbai. I engineer high-performance commercial web platforms, autonomous AI automation systems, and scalable production software for businesses & startups."
           }),
           d.jsxs(M.div,{
             className:"ks-hero-cta flex flex-col sm:flex-row gap-4 justify-center items-center",
@@ -515,7 +520,7 @@ oC=()=>{
               d.jsx(M.a,{href:"mailto:khandeshwarsuryavanshi@gmail.com",title:"Email",className:"ks-social-btn",whileHover:{scale:1.12,y:-2},children:d.jsx(Os,{size:20})}),
               d.jsx(M.a,{href:"tel:+917796441723",title:"Phone",className:"ks-social-btn",whileHover:{scale:1.12,y:-2},children:d.jsx(vm,{size:20})}),
               d.jsx(M.a,{href:"https://github.com/khandeshwar51",target:"_blank",rel:"noopener noreferrer",title:"GitHub",className:"ks-social-btn",whileHover:{scale:1.12,y:-2},children:d.jsx(Fs,{size:20})}),
-              d.jsx(M.a,{href:"https://www.linkedin.com/in/khandeshwar51",target:"_blank",rel:"noopener noreferrer",title:"LinkedIn",className:"ks-social-btn",whileHover:{scale:1.12,y:-2},children:d.jsx(mm,{size:20})})
+              d.jsx(M.a,{href:"https://www.linkedin.com/in/khandeshwar-suryavanshi-10612623b",target:"_blank",rel:"noopener noreferrer",title:"LinkedIn",className:"ks-social-btn",whileHover:{scale:1.12,y:-2},children:d.jsx(mm,{size:20})})
             ]
           }),
           d.jsx(M.div,{
@@ -703,7 +708,7 @@ aC=()=>{
                     className:"flex flex-wrap gap-4",
                     children:[
                       d.jsxs("a",{href:"https://github.com/khandeshwar51",target:"_blank",rel:"noopener noreferrer",className:"ks-btn-secondary",children:[d.jsx(Fs,{size:16}),"GitHub (@khandeshwar51)"]}),
-                      d.jsxs("a",{href:"https://www.linkedin.com/in/khandeshwar51",target:"_blank",rel:"noopener noreferrer",className:"ks-btn-primary",style:{background:"linear-gradient(135deg,#0077b5,#2563eb)"},children:[d.jsx(mm,{size:16}),"LinkedIn"]})
+                      d.jsxs("a",{href:"https://www.linkedin.com/in/khandeshwar-suryavanshi-10612623b",target:"_blank",rel:"noopener noreferrer",className:"ks-btn-primary",style:{background:"linear-gradient(135deg,#0077b5,#2563eb)"},children:[d.jsx(mm,{size:16}),"LinkedIn"]})
                     ]
                   })
                 ]
@@ -1291,12 +1296,12 @@ dC=()=>{
   o=[
     {icon:d.jsx(Os,{className:"w-6 h-6"}),title:"Email",value:"khandeshwarsuryavanshi@gmail.com",link:"mailto:khandeshwarsuryavanshi@gmail.com",color:"linear-gradient(135deg,#60a5fa,#22d3ee)"},
     {icon:d.jsx(vm,{className:"w-6 h-6"}),title:"Phone",value:"+91 7796441723",link:"tel:+917796441723",color:"linear-gradient(135deg,#4ade80,#10b981)"},
-    {icon:d.jsx(gm,{className:"w-6 h-6"}),title:"Location",value:"Vasai, Maharashtra, India",link:"#",color:"linear-gradient(135deg,#c084fc,#ec4899)"},
-    {icon:d.jsx(lx,{className:"w-6 h-6"}),title:"Response Time",value:"Within 24 hours",link:"#",color:"linear-gradient(135deg,#fb923c,#ef4444)"}
+    {icon:d.jsx(gm,{className:"w-6 h-6"}),title:"Location",value:"Vasai, Maharashtra, India",link:null,color:"linear-gradient(135deg,#c084fc,#ec4899)"},
+    {icon:d.jsx(lx,{className:"w-6 h-6"}),title:"Response Time",value:"Within 24 hours",link:null,color:"linear-gradient(135deg,#fb923c,#ef4444)"}
   ],
   a=[
     {icon:d.jsx(Fs,{className:"w-6 h-6"}),name:"GitHub",url:"https://github.com/khandeshwar51",color:"hover:bg-gray-700"},
-    {icon:d.jsx(mm,{className:"w-6 h-6"}),name:"LinkedIn",url:"https://www.linkedin.com/in/khandeshwar51",color:"hover:bg-blue-600"},
+    {icon:d.jsx(mm,{className:"w-6 h-6"}),name:"LinkedIn",url:"https://www.linkedin.com/in/khandeshwar-suryavanshi-10612623b",color:"hover:bg-blue-600"},
     {icon:d.jsx(ym,{className:"w-6 h-6"}),name:"WhatsApp",url:"https://wa.me/917796441723",color:"hover:bg-green-600"}
   ];
   return d.jsx("div",{
@@ -1310,7 +1315,7 @@ dC=()=>{
           children:[
             d.jsxs(M.div,{className:"lg:col-span-1 space-y-8",initial:{opacity:0,x:-30},animate:{opacity:1,x:0},transition:{duration:.8,delay:.2},children:[
               d.jsxs("div",{children:[d.jsx("h2",{className:"text-3xl font-bold text-white mb-6",children:"Contact Information"}),d.jsx("p",{className:"text-gray-300 mb-8 leading-relaxed",children:"Open to client web projects, full-stack collaborations, AI software ideas, and developer roles. Feel free to reach out!"})]}),
-              d.jsx("div",{className:"space-y-6",children:o.map((l,u)=>d.jsx(M.div,{className:"group cursor-pointer",initial:{opacity:0,y:20},animate:{opacity:1,y:0},transition:{duration:.5,delay:u*.1},whileHover:{scale:1.02},children:d.jsxs("a",{href:l.link,className:"flex items-center p-4 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 hover:border-blue-400/50 transition-all duration-300 overflow-hidden",children:[d.jsx(M.div,{className:"p-3 rounded-lg mr-4 shadow-lg text-white flex-shrink-0",style:{background:l.color},whileHover:{scale:1.1,rotate:5},children:l.icon}),d.jsxs("div",{className:"flex-1 min-w-0",style:{minWidth:0},children:[d.jsx("h4",{className:"text-white font-semibold",children:l.title}),d.jsx("p",{className:"text-gray-300 group-hover:text-blue-400 transition-colors duration-300 text-sm sm:text-base",style:{overflowWrap:"anywhere",wordBreak:"break-word"},children:l.value})]})]})},u))}),
+              d.jsx("div",{className:"space-y-6",children:o.map((l,u)=>{const cardClass="flex items-center p-4 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 hover:border-blue-400/50 transition-all duration-300 overflow-hidden",cardBody=[d.jsx(M.div,{className:"p-3 rounded-lg mr-4 shadow-lg text-white flex-shrink-0",style:{background:l.color},whileHover:{scale:1.1,rotate:5},children:l.icon}),d.jsxs("div",{className:"flex-1 min-w-0",style:{minWidth:0},children:[d.jsx("h4",{className:"text-white font-semibold",children:l.title}),d.jsx("p",{className:"text-gray-300 group-hover:text-blue-400 transition-colors duration-300 text-sm sm:text-base",style:{overflowWrap:"anywhere",wordBreak:"break-word"},children:l.value})]})];return d.jsx(M.div,{className:`group ${l.link?"cursor-pointer":"cursor-default"}`,initial:{opacity:0,y:20},animate:{opacity:1,y:0},transition:{duration:.5,delay:u*.1},whileHover:{scale:1.02},children:l.link?d.jsxs("a",{href:l.link,className:cardClass,children:cardBody}):d.jsxs("div",{className:cardClass,children:cardBody})},u)})}),
               d.jsxs("div",{children:[d.jsx("h3",{className:"text-white font-semibold mb-6",children:"Connect With Me"}),d.jsx("div",{className:"flex space-x-4",children:a.map((l,u)=>d.jsx(M.a,{href:l.url,target:"_blank",rel:"noopener noreferrer",title:l.name,className:`bg-slate-800 p-4 rounded-xl ${l.color} transition-all duration-300 shadow-lg hover:shadow-xl text-white`,whileHover:{scale:1.1,y:-2},whileTap:{scale:.95},initial:{opacity:0,scale:.8},animate:{opacity:1,scale:1},transition:{duration:.5,delay:u*.1},children:l.icon},u))})]}),
               d.jsxs(M.div,{className:"bg-gradient-to-r from-green-500/10 to-emerald-500/10 backdrop-blur-sm rounded-xl p-6 border border-green-400/20",initial:{opacity:0,scale:.9},animate:{opacity:1,scale:1},transition:{duration:.8,delay:.6},children:[d.jsxs("div",{className:"flex items-center mb-3",children:[d.jsx("div",{className:"w-3 h-3 bg-green-400 rounded-full mr-3 animate-pulse"}),d.jsx("h4",{className:"text-green-400 font-semibold",children:"Currently Available"})]}),d.jsx("p",{className:"text-gray-300 text-sm",children:"Open to new opportunities, client websites, and engineering collaborations. Let's build something impactful!"})]})
             ]}),
@@ -1377,10 +1382,10 @@ function KSContinuousFlow(){
   const loc=Yt();
   const nav=a1();
   const accRef=S.useRef({dir:0,val:0,cooldownUntil:0,decayTimer:null,touchY:null});
-  const idx=KS_FLOW_ROUTES.findIndex(r=>r.path===loc.pathname);
-  const currIdx=idx===-1?0:idx;
-  const nextRoute=currIdx<KS_FLOW_ROUTES.length-1?KS_FLOW_ROUTES[currIdx+1]:null;
-  const prevRoute=currIdx>0?KS_FLOW_ROUTES[currIdx-1]:null;
+  const normPath=loc.pathname.length>1?loc.pathname.replace(/\/+$/,""):loc.pathname;
+  const idx=KS_FLOW_ROUTES.findIndex(r=>r.path===normPath);
+  const nextRoute=idx!==-1&&idx<KS_FLOW_ROUTES.length-1?KS_FLOW_ROUTES[idx+1]:null;
+  const prevRoute=idx>0?KS_FLOW_ROUTES[idx-1]:null;
 
   const triggerNav=S.useCallback((targetPath)=>{
     accRef.current.cooldownUntil=Date.now()+900;
@@ -1397,7 +1402,7 @@ function KSContinuousFlow(){
 
   S.useEffect(()=>{
     const isBlockedTarget=el=>!el||!!el.closest("#ks-agent-root,input,textarea,select,[contenteditable='true'],.ks-matrix-table-wrap");
-    const isHome=loc.pathname==="/";
+    const isHome=normPath==="/";
 
     const resetDecay=()=>{
       if(accRef.current.decayTimer)clearTimeout(accRef.current.decayTimer);
@@ -1488,6 +1493,28 @@ function KSContinuousFlow(){
   return null;
 }
 
+const ksNotFound=()=>d.jsx("div",{
+  className:"min-h-[82vh] flex items-center justify-center px-4 pt-20 pb-16",
+  children:d.jsxs(M.div,{
+    initial:{opacity:0,y:24},
+    animate:{opacity:1,y:0},
+    transition:{duration:.5},
+    className:"max-w-lg w-full text-center bg-slate-800/60 backdrop-blur-md border border-slate-700/60 rounded-2xl p-8 shadow-2xl",
+    children:[
+      d.jsx("p",{className:"text-sm font-mono uppercase tracking-widest text-cyan-400 mb-3",children:"Error 404"}),
+      d.jsx("h1",{className:"text-4xl sm:text-5xl font-bold text-white mb-4",children:"Route Not Found"}),
+      d.jsx("p",{className:"text-gray-300 mb-8 leading-relaxed",children:"The page you requested doesn't exist or may have moved. Explore the portfolio home or jump straight into shipped AI & web projects."}),
+      d.jsxs("div",{
+        className:"flex flex-col sm:flex-row gap-4 justify-center",
+        children:[
+          d.jsx(fn,{to:"/",className:"inline-flex items-center justify-center px-6 py-3 rounded-full text-white font-medium bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all duration-300 shadow-lg",children:"Back to Home"}),
+          d.jsx(fn,{to:"/projects",className:"inline-flex items-center justify-center px-6 py-3 rounded-full text-white font-medium border border-white/20 hover:border-white/40 hover:bg-white/10 transition-all duration-300",children:"View Projects"})
+        ]
+      })
+    ]
+  })
+});
+
 function fC(){
   return d.jsx(G1,{
     children:d.jsxs("div",{
@@ -1501,11 +1528,11 @@ function fC(){
             d.jsx(nn,{path:"/education",element:d.jsx(lC,{})}),
             d.jsx(nn,{path:"/skills",element:d.jsx(uC,{})}),
             d.jsx(nn,{path:"/projects",element:d.jsx(cC,{})}),
-            d.jsx(nn,{path:"/contact",element:d.jsx(dC,{})})
+            d.jsx(nn,{path:"/contact",element:d.jsx(dC,{})}),
+            d.jsx(nn,{path:"*",element:d.jsx(ksNotFound,{})})
           ]
         }),
         d.jsx(KSContinuousFlow,{}),
-        d.jsx(sC,{}),
         d.jsx("footer",{
           className:"bg-slate-900 border-t border-slate-800 py-8",
           children:d.jsx("div",{
