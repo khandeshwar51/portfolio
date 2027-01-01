@@ -132,7 +132,7 @@ exports.handler = async function handler(event) {
     return { statusCode: 429, headers: corsHeaders, body: JSON.stringify({ error: 'Rate limit exceeded' }) };
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY || process.env.groq;
   if (!apiKey) {
     return { statusCode: 503, headers: corsHeaders, body: JSON.stringify({ error: 'AI service unconfigured' }) };
   }
