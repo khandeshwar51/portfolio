@@ -137,21 +137,68 @@
     timeoutMs: 9000
   };
 
-  // Voice & Speech Synthesis State
+  // Voice & Speech Synthesis State (ElevenLabs Serverless Proxy + Browser Fallback)
   let currentUtterance = null;
+  let currentAudio = null;
+  let currentAudioUrl = null;
+
+  function setSpeakingUI(active) {
+    const icons = document.querySelectorAll('.ks-header-robot-icon, .ks-robot-icon-wrap');
+    icons.forEach(icon => icon.classList.toggle('ks-speaking', Boolean(active)));
+  }
+
   function stopSpeaking() {
     try {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = '';
+        currentAudio = null;
+      }
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         currentUtterance = null;
-        const icons = document.querySelectorAll('.ks-header-robot-icon, .ks-robot-icon-wrap');
-        icons.forEach(icon => icon.classList.remove('ks-speaking'));
       }
+      setSpeakingUI(false);
     } catch (e) {}
   }
 
-  function speakText(text) {
-    if (isMuted || !('speechSynthesis' in window) || !text) return;
+  function speakWithBrowserFallback(speechChunk) {
+    if (!('speechSynthesis' in window) || !speechChunk) return;
+    try {
+      const utterance = new SpeechSynthesisUtterance(speechChunk);
+      utterance.rate = 1.02;
+      utterance.pitch = 1.0;
+
+      const isHindi = /[\u0900-\u097F]/.test(speechChunk);
+      const voices = window.speechSynthesis.getVoices();
+      const voice = isHindi
+        ? (voices.find(v => v.lang.startsWith('hi')) || voices.find(v => v.lang.includes('IN')))
+        : (voices.find(v =>
+            v.lang.startsWith('en') &&
+            (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('David') || v.name.includes('Jenny') || v.name.includes('Guy'))
+          ) || voices.find(v => v.lang.startsWith('en')));
+
+      if (voice) utterance.voice = voice;
+
+      utterance.onstart = () => setSpeakingUI(true);
+      utterance.onend = utterance.onerror = () => {
+        setSpeakingUI(false);
+        currentUtterance = null;
+      };
+
+      currentUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      setSpeakingUI(false);
+    }
+  }
+
+  async function speakText(text) {
+    if (isMuted || !text) return;
     stopSpeaking();
 
     // Clean text for natural spoken audio (strip code, symbols, links, markdown)
@@ -167,38 +214,36 @@
 
     if (!clean) return;
 
-    // Take first 3-4 natural sentences to avoid robotic endless speech
-    const sentences = clean.match(/[^.!?]+[.!?]+|\s*[^.!?]+$/g) || [clean];
-    const speechChunk = sentences.slice(0, 4).join(' ').trim();
+    // Take first 3-4 natural sentences and cap at 480 chars to protect free TTS credits
+    const sentences = clean.match(/[^.!?।]+[.!?।]+|\s*[^.!?।]+$/g) || [clean];
+    const speechChunk = sentences.slice(0, 4).join(' ').trim().slice(0, 480);
     if (!speechChunk) return;
 
     try {
-      const utterance = new SpeechSynthesisUtterance(speechChunk);
-      utterance.rate = 1.02;
-      utterance.pitch = 1.0;
+      const resp = await fetch('/.netlify/functions/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: speechChunk })
+      });
+      if (!resp.ok) throw new Error('TTS proxy unavailable');
 
-      // Select best English natural voice
-      const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find(v => 
-        v.lang.startsWith('en') && 
-        (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('David') || v.name.includes('Jenny') || v.name.includes('Guy'))
-      ) || voices.find(v => v.lang.startsWith('en'));
+      const blob = await resp.blob();
+      if (!blob || blob.size === 0) throw new Error('Empty audio');
 
-      if (voice) utterance.voice = voice;
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      currentAudio = audio;
+      currentAudioUrl = url;
 
-      const icons = document.querySelectorAll('.ks-header-robot-icon, .ks-robot-icon-wrap');
-      utterance.onstart = () => {
-        icons.forEach(icon => icon.classList.add('ks-speaking'));
-      };
-      utterance.onend = utterance.onerror = () => {
-        icons.forEach(icon => icon.classList.remove('ks-speaking'));
-        currentUtterance = null;
+      audio.onplay = () => setSpeakingUI(true);
+      audio.onended = audio.onerror = () => {
+        stopSpeaking();
       };
 
-      currentUtterance = utterance;
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn('Speech synthesis error:', e);
+      await audio.play();
+      return;
+    } catch (_) {
+      speakWithBrowserFallback(speechChunk);
     }
   }
 
