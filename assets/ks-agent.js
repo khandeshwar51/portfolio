@@ -1110,11 +1110,6 @@
           </div>
         </div>
 
-        <div class="ks-live-ribbon">
-          <span style="display:inline-flex;align-items:center;gap:5px;">${getSvgIcon('bolt', 13, '#00E5E5')} <b id="ks-ribbon-text">GitHub Live Telemetry: Active</b></span>
-          <a href="https://github.com/khandeshwar51" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:3px;">@khandeshwar51 ${getSvgIcon('arrowUpRight', 12, '#00CFFF')}</a>
-        </div>
-
         <div class="ks-messages" id="ks-msg-container">
           <div class="ks-msg ks-msg-bot">
             <div class="ks-bubble">
@@ -1823,12 +1818,10 @@ Feel free to ask about:
     document.addEventListener('DOMContentLoaded', () => {
       suppressLegacyReactBot();
       createAgentUI();
-      fetchLiveGitHubTelemetry();
     });
   } else {
     suppressLegacyReactBot();
     createAgentUI();
-    fetchLiveGitHubTelemetry();
   }
 
 })();
